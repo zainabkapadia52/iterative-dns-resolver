@@ -8,26 +8,29 @@ from mininet.topo import Topo
 
 
 class DNSLinearSetup(Topo):
-    def add_host_with_switch(self, name_prefix, host_ip, delay):
-        switch= self.addSwitch(f"s_{name_prefix}")
-        host= self.addHost(f"h_{name_prefix}", ip=f"{host_ip}/24")
+    def add_host_with_switch(self, switch_id, host_ip, delay):
+        """Utility to create a host-switch pair with uniform parameters."""
+        switch = self.addSwitch(f"s{switch_id}")
+        host = self.addHost(f"h{switch_id}", ip=f"{host_ip}/24")
         self.addLink(host, switch, cls=TCLink, bw=100, delay=delay)
         return switch
 
     def build(self):
-        sw1= self.add_host_with_switch("one", "10.0.0.1", "2ms")
-        sw2= self.add_host_with_switch("two", "10.0.0.2", "2ms")
-        sw3= self.add_host_with_switch("three", "10.0.0.3", "2ms")
-        sw4= self.add_host_with_switch("four", "10.0.0.4", "2ms")
+        # Create hosts and switches linearly
+        sw1 = self.add_host_with_switch(1, "10.0.0.1", "2ms")
+        sw2 = self.add_host_with_switch(2, "10.0.0.2", "2ms")
+        sw3 = self.add_host_with_switch(3, "10.0.0.3", "2ms")
+        sw4 = self.add_host_with_switch(4, "10.0.0.4", "2ms")
 
-        #DNS host and connection to middle switch
+        # Add DNS host and connect to middle switch
         dns= self.addHost("dns", ip="10.0.0.5/24")
         self.addLink(dns, sw2, cls=TCLink, bw=100, delay="1ms")
 
-        # linear inter-switch connections
-        connections= [(sw1, sw2, "5ms"), (sw2, sw3, "8ms"), (sw3, sw4, "10ms")]
-        for src, dest, d in connections:
+        # Linear inter-switch connections
+        links = [(sw1, sw2, "5ms"), (sw2, sw3, "8ms"), (sw3, sw4, "10ms")]
+        for src, dest, d in links:
             self.addLink(src, dest, cls=TCLink, bw=100, delay=d)
+
 
 
 def build_topology():
@@ -49,3 +52,4 @@ def start_network():
 if __name__ == "__main__":
     setLogLevel("info")
     start_network()
+
